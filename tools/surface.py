@@ -51,10 +51,14 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORD = ROOT / 'src/surface.tsv'
-VERSION = '3.5.9'
+# The upstream version the record is derived for: the one the manifest states.
+VERSION = re.search(r'^upstream-version\s*=\s*"([^"]+)"', (ROOT / 'mcpp.toml').read_text(encoding='utf-8'), re.M).group(1)
 SSL_HEADERS = {'ssl.h', 'ssl2.h', 'ssl3.h', 'tls1.h', 'dtls1.h', 'srtp.h', 'sslerr.h', 'sslerr_legacy.h', 'quic.h', 'prov_ssl.h'}
 # Headers that declare nothing and only reach <windows.h>-era compatibility, or that are not meant to be included alone.
-SKIPPED_HEADERS = set()
+# The per-platform files compat.openssl's `configuration.h` dispatches to: each is OpenSSL's own
+# generated configuration for one platform, guarded like `configuration.h` itself, and not meant
+# to be included on its own.
+SKIPPED_HEADERS = {'configuration_unix64.h', 'configuration_darwin64.h', 'configuration_win64.h'}
 DECL_KINDS = {'FunctionDecl', 'TypedefDecl', 'RecordDecl', 'CXXRecordDecl', 'EnumDecl', 'VarDecl'}
 # Constants that are constant expressions on the platform the record is derived on (Linux) but not on
 # another, with the condition under which the module declares them: OSSL_BAD_ASYNC_FD is Windows'
@@ -86,7 +90,10 @@ def include_dir():
         return Path(explicit)
     homes = [ROOT / '.mcpp', Path(os.environ.get('MCPP_HOME', Path.home() / '.mcpp')), Path.home() / '.mcpp']
     for home in homes:
-        for pattern in (f'**/compat-x-openssl/{VERSION}/include/openssl/opensslv.h',):
+        # compat.openssl is a source package: its headers sit in the package tree
+        # (`openssl-<version>/include/openssl`), or under `include` of the install
+        # directory for the 3.5.9 and 3.5.1 builds.
+        for pattern in (f'**/compat-x-openssl/{VERSION}/**/include/openssl/opensslv.h',):
             found = sorted(glob.glob(str(home / pattern), recursive=True))
             if found:
                 return Path(found[0]).parent.parent
@@ -365,9 +372,18 @@ def library_symbols(clang, include):
     """The external symbols libcrypto and libssl define, as compat.openssl built them."""
     nm = Path(clang).with_name('llvm-nm')
     archives = sorted(str(p) for p in (include.parent / 'lib').glob('lib*.a'))
-    assert archives, include.parent / 'lib'
-    text = subprocess.run([str(nm) if nm.exists() else 'nm', '-g', '--defined-only', *archives], check=True,
-                          stdout=subprocess.PIPE, text=True).stdout
+    if not archives:
+        # A source package ships no archive: the objects of its build hold the same symbols
+        # (MWRAP_OPENSSL_OBJECTS: the directory a `mcpp build` wrote `compat_openssl/**/*.o` to).
+        objects = os.environ.get('MWRAP_OPENSSL_OBJECTS')
+        assert objects, 'no libcrypto.a/libssl.a next to the headers: set MWRAP_OPENSSL_OBJECTS to the build\'s object directory'
+        archives = sorted(glob.glob(os.path.join(objects, '**', '*.o'), recursive=True))
+        assert archives, objects
+    # A source package gives one object per source: pass them in batches, as a launcher
+    # shim may take no more than a few hundred arguments.
+    text = ''.join(subprocess.run([str(nm) if nm.exists() else 'nm', '-g', '--defined-only', *archives[i:i + 200]],
+                                  check=True, stdout=subprocess.PIPE, text=True).stdout
+                   for i in range(0, len(archives), 200))
     return {parts[-1] for parts in (line.split() for line in text.splitlines()) if len(parts) == 3}
 
 

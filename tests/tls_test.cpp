@@ -25,9 +25,21 @@ void make_identity(Identity& id) {
     ASSERT_NE(X509_gmtime_adj(X509_getm_notBefore(id.certificate), 0), nullptr);
     ASSERT_NE(X509_gmtime_adj(X509_getm_notAfter(id.certificate), 3600), nullptr);
     ASSERT_EQ(X509_set_pubkey(id.certificate, id.key), 1);
-    X509_NAME* name = X509_get_subject_name(id.certificate);
+    // 4.x returns a `const X509_NAME*` from X509_get_subject_name: build the name, then set it.
+    X509_NAME* name = X509_NAME_new();
+    ASSERT_NE(name, nullptr);
     ASSERT_EQ(X509_NAME_add_entry_by_txt(name, "CN", m::MBSTRING_ASC, reinterpret_cast<const unsigned char*>("localhost"), -1, -1, 0), 1);
+    ASSERT_EQ(X509_set_subject_name(id.certificate, name), 1);
     ASSERT_EQ(X509_set_issuer_name(id.certificate, name), 1);
+    X509_NAME_free(name);
+    // 4.x checks a host name against the subjectAltName only (the common name is no longer a fallback).
+    X509V3_CTX extension_context;
+    X509V3_set_ctx(&extension_context, id.certificate, id.certificate, nullptr, nullptr, 0);
+    X509_EXTENSION* alt_name = X509V3_EXT_conf_nid(nullptr, &extension_context, m::NID_subject_alt_name,
+                                                   const_cast<char*>("DNS:localhost"));
+    ASSERT_NE(alt_name, nullptr);
+    ASSERT_EQ(X509_add_ext(id.certificate, alt_name, -1), 1);
+    X509_EXTENSION_free(alt_name);
     ASSERT_GT(X509_sign(id.certificate, id.key, EVP_sha256()), 0);
 }
 
