@@ -23794,7 +23794,7 @@ OPENSSL_ML_KEM_H	header guard
 OPENSSL_MODES_H	header guard
 OPENSSL_MSTR	records its caller's __FILE__/__LINE__
 OPENSSL_MSTR_HELPER	stringizes or pastes tokens
-OPENSSL_NONSTRING	configuration switch or annotation (empty): test it with #ifdef
+OPENSSL_NONSTRING	annotation
 OPENSSL_NO_ACVP_TESTS	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_ALLOCFAIL_TESTS	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_APPS	configuration switch or annotation (empty): test it with #ifdef
