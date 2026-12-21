@@ -1,6 +1,6 @@
 # openssl-m
 
-> 以 C++23 模块使用 OpenSSL 3.5 LTS 的 libcrypto 与 libssl。
+> 以 C++23 模块使用 OpenSSL 3.5 LTS 的 libcrypto 与 libssl。（本文件属于分支 `release/3.5`；`main` 包装 4.1 线。）
 
 [English](README.md) · **简体中文** · [Upstream](https://github.com/openssl/openssl) · [Releases](https://github.com/mcpplibs/openssl-m/releases) · [mcpp](https://github.com/mcpp-community/mcpp) · [Index](https://github.com/mcpplibs/mcpp-index)
 
@@ -10,8 +10,8 @@
 [![CI](https://github.com/mcpplibs/openssl-m/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mcpplibs/openssl-m/actions/workflows/ci.yml)
 
 上游 C API 不变：`SSL_CTX`、`EVP_DigestInit_ex`、`X509_verify_cert` 就是 `<openssl/...>`
-声明的上游全局实体。库由 `compat.openssl` 3.5.9 提供，用 OpenSSL 自己的 Configure 从发布包构建
-（Linux、macOS 带汇编；Windows 为 `no-asm`）。模块接口由编译器从配置后的头文件推导：全部声明、
+声明的上游全局实体。库由 `compat.openssl` 3.5.10 提供，这是由使用者的工具链从发布包编译的源码包
+（glibc、musl、macOS、Windows 同一份源码；`no-asm`）。模块接口由编译器从配置后的头文件推导：全部声明、
 头文件中 `static ossl_inline` 函数的同名重新声明，以及每个宏的映射或保留原因。
 
 ## Modules
@@ -26,18 +26,18 @@
 ## 快速开始
 
 ```sh
-mcpp new hashes --template mcpplibs.mwrap.openssl@3.5.9
+mcpp new hashes --template mcpplibs.mwrap.openssl@3.5.10
 cd hashes
 mcpp run
 ```
 
 默认模板用公开测试向量核对 SHA-256 与 HMAC-SHA-256，并用 AES-256-GCM 加密一条消息。
-`--template mcpplibs.mwrap.openssl@3.5.9:tls-loopback` 在运行时生成密钥和自签证书，
+`--template mcpplibs.mwrap.openssl@3.5.10:tls-loopback` 在运行时生成密钥和自签证书，
 让 TLS 1.3 客户端与服务端经一对内存 BIO 通信 —— 不用网络，不读文件。
 
 ```toml
 [dependencies]
-mcpplibs.mwrap.openssl = "3.5.9"
+mcpplibs.mwrap.openssl = "3.5.10"
 ```
 
 ```cpp
@@ -67,10 +67,9 @@ OID 弧列表 `OBJ_*`、记录 `__FILE__` 的 `OPENSSL_malloc` / `OPENSSL_free` 
 
 ## 平台
 
-Linux x86_64（GCC、LLVM）与 aarch64（LLVM）、macOS（arm64）、Windows（x86_64，定义
-`NOMINMAX` 与 `WIN32_LEAN_AND_MEAN`）。compat.openssl 在安装时用 OpenSSL 的 Configure
-按宿主 glibc 构建，因此没有交叉目标，也不支持 musl 图：不支持 wasm32，也不支持 Linux aarch64
-上 mcpp 的 GCC（它是 musl 工具链）。
+Linux x86_64 与 aarch64（GCC、LLVM）、macOS（arm64）、Windows（x86_64，定义 `NOMINMAX` 与
+`WIN32_LEAN_AND_MEAN`）。compat.openssl 3.5.10 是源码包，由使用方自己的工具链编译，因此 glibc 图与
+musl 图（Linux aarch64 上 mcpp 的 GCC）都能链接。wasm32 未测试。
 
 ## 构建与测试
 

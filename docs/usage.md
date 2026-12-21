@@ -1,10 +1,11 @@
 # Using mcpplibs.mwrap.openssl
 
-`import mcpplibs.mwrap.openssl;` declares OpenSSL 3.5.9's API as its public headers do. Types,
+`import mcpplibs.mwrap.openssl;` declares OpenSSL 3.5.10's API as its public headers do. Types,
 struct tags, enumerators and functions are the upstream globals, the very same entities as the
 headers', so a translation unit may include the headers too. The library is `compat.openssl`
-3.5.9, built from the release by OpenSSL's own Configure (`no-shared no-dso no-tests no-apps
-no-engine`; with assembly on Linux and macOS, `no-asm` VC-WIN64A on Windows).
+3.5.10, a source package compiled by your toolchain from the release (`no-shared no-dso no-tests
+no-apps no-engine no-asm`; the same sources on glibc, musl, macOS and Windows). This is the 3.5 LTS
+line (branch `release/3.5`); the 4.1 line is `main`, as `mcpplibs.mwrap.openssl` 4.1.x.
 
 ## Modules
 
@@ -81,11 +82,11 @@ aside by OpenSSL's `types.h`, so including `<wincrypt.h>` first works (tested).
 
 ## Not supported
 
-compat.openssl is built at install time for the host, by OpenSSL's Configure and make (nmake on
-Windows), outside mcpp's compile rules, against the host's C library. There is therefore no cross
-target — no wasm32, no musl/openkal graph, no cross architecture — until OpenSSL is built inside
-the build graph. On Linux aarch64, mcpp's `gcc@16.1.0` is a musl toolchain
-(`aarch64-linux-musl-g++`), so use LLVM there (`llvm@23.1.3`, glibc), as CI does.
+compat.openssl 3.5.10 is a source package compiled by the consumer's toolchain inside the build
+graph, so there is no host-built archive and no dependence on the host's C library: glibc and
+musl graphs both link (on Linux aarch64 mcpp's `gcc@16.1.0` is a musl toolchain,
+`aarch64-linux-musl-g++`). wasm32 is not tested. It is `no-asm`: AES-GCM and the other bulk ciphers
+are the portable C implementations.
 
 ## Regenerating
 

@@ -11,7 +11,7 @@
 #   [calls]                 name, the function it calls, result, then parameter name and type, each
 #   [textual]               name, why it stays a macro (<mwrap/openssl/macros.hpp>)
 [openssl]
-3.5.9
+3.5.10
 [headers]
 aes.h	crypto
 asn1.h	crypto
@@ -15798,7 +15798,9 @@ PROV_R_COFACTOR_REQUIRED
 PROV_R_DERIVATION_FUNCTION_INIT_FAILED
 PROV_R_DIGEST_NOT_ALLOWED
 PROV_R_EMS_NOT_ENABLED
+PROV_R_ENTROPY_SOURCE_FAILED_APT_CONTINUOUS_TEST
 PROV_R_ENTROPY_SOURCE_FAILED_CONTINUOUS_TESTS
+PROV_R_ENTROPY_SOURCE_FAILED_RCT_CONTINUOUS_TEST
 PROV_R_ENTROPY_SOURCE_STRENGTH_TOO_WEAK
 PROV_R_ERROR_INSTANTIATING_DRBG
 PROV_R_ERROR_RETRIEVING_ENTROPY
@@ -21614,6 +21616,7 @@ LHASH_OF	stringizes or pastes tokens
 LN_id_kp_BrandIndicatorforMessageIdentification	statement, declaration or control flow
 LN_tcg_tr_ID_RTM	statement, declaration or control flow
 LN_x509ExtAdmission	statement, declaration or control flow
+MCPP_OPENSSL_CONFIGURATION_DISPATCH_H	header guard
 MD4_LONG	not a constant expression: expected '(' for function-style cast or type construction
 MD5_LONG	not a constant expression: expected '(' for function-style cast or type construction
 M_ASN1_free_of	not one call of a declared function with each parameter passed whole
@@ -23089,6 +23092,7 @@ OPENSSL_NO_ACVP_TESTS	configuration switch or annotation (empty): test it with #
 OPENSSL_NO_AFALGENG	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_APPS	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_ASAN	configuration switch or annotation (empty): test it with #ifdef
+OPENSSL_NO_ASM	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_BROTLI	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_BROTLI_DYNAMIC	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_CAPIENG	configuration switch or annotation (empty): test it with #ifdef

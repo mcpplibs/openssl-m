@@ -1,7 +1,7 @@
 name: Actual project templates
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 env:
   MCPP_VERSION: "2026.11.18.1"
-  # See ci.yml: compat.openssl 3.5.9 from mcpp-index#845 until it is published.
-  MCPP_INDEX_CANDIDATE: "7359195426993b43217bd07d02454e61c15abf31"
+  # See ci.yml: compat.openssl 3.5.10 from mcpp-index#1131 until it is published.
+  MCPP_INDEX_CANDIDATE: "deec70388ad24b4c1c1ab316d10ea93d2599818d"
 jobs:
   templates:
     runs-on: ubuntu-24.04
@@ -26,7 +26,7 @@ jobs:
           curl -L -fsS -o "$archive" "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/$archive"
           tar -xzf "$archive"
           echo "$PWD/mcpp-${MCPP_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
-      - name: Candidate index (mcpp-index#845)
+      - name: Candidate index (mcpp-index#1131)
         run: |
           git init -q "$RUNNER_TEMP/index"
           git -C "$RUNNER_TEMP/index" fetch -q --depth 1 https://github.com/mcpplibs/mcpp-index "$MCPP_INDEX_CANDIDATE"

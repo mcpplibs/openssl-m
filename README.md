@@ -1,6 +1,6 @@
 # openssl-m
 
-> OpenSSL 3.5 LTS, libcrypto and libssl, through C++23 modules.
+> OpenSSL 3.5 LTS, libcrypto and libssl, through C++23 modules. (This is branch `release/3.5`; `main` wraps the 4.1 line.)
 
 **English** · [简体中文](README.zh.md) · [Upstream](https://github.com/openssl/openssl) · [Releases](https://github.com/mcpplibs/openssl-m/releases) · [mcpp](https://github.com/mcpp-community/mcpp) · [Index](https://github.com/mcpplibs/mcpp-index)
 
@@ -10,8 +10,8 @@
 [![CI](https://github.com/mcpplibs/openssl-m/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mcpplibs/openssl-m/actions/workflows/ci.yml)
 
 The upstream C API is unchanged: `SSL_CTX`, `EVP_DigestInit_ex`, `X509_verify_cert` are the
-upstream globals of `<openssl/...>`. The library is `compat.openssl` 3.5.9, built by OpenSSL's
-own Configure from the release (with assembly on Linux and macOS; `no-asm` on Windows). The
+upstream globals of `<openssl/...>`. The library is `compat.openssl` 3.5.10, a source package your
+toolchain compiles from the release (one source set for glibc, musl, macOS and Windows; `no-asm`). The
 module surface is derived from the configured headers by the compiler and recorded in
 [src/surface.tsv](src/surface.tsv): every declaration, the functions the headers define
 `static ossl_inline`, and every macro either mapped or listed with its reason. `build.mcpp`
@@ -29,19 +29,19 @@ writes the module sources from that record as the package is built.
 ## Getting started
 
 ```sh
-mcpp new hashes --template mcpplibs.mwrap.openssl@3.5.9
+mcpp new hashes --template mcpplibs.mwrap.openssl@3.5.10
 cd hashes
 mcpp run
 ```
 
 The default template checks SHA-256 and HMAC-SHA-256 against published vectors and seals a
-message with AES-256-GCM. `--template mcpplibs.mwrap.openssl@3.5.9:tls-loopback` makes a key
+message with AES-256-GCM. `--template mcpplibs.mwrap.openssl@3.5.10:tls-loopback` makes a key
 and a self-signed certificate at run time and runs a TLS 1.3 client and server over a pair of
 memory BIOs — no network, no files.
 
 ```toml
 [dependencies]
-mcpplibs.mwrap.openssl = "3.5.9"
+mcpplibs.mwrap.openssl = "3.5.10"
 ```
 
 ```cpp
@@ -74,10 +74,10 @@ lists `OBJ_*`, `OPENSSL_malloc` / `OPENSSL_free` and the others that record `__F
 
 ## Platforms
 
-Linux x86_64 (GCC, LLVM) and aarch64 (LLVM), macOS (arm64) and Windows (x86_64, with
-`NOMINMAX` and `WIN32_LEAN_AND_MEAN`). compat.openssl is built at install time for the host by
-OpenSSL's Configure against the host's glibc, so there is no cross target and no musl graph: no
-wasm32, and not mcpp's GCC on Linux aarch64, which is a musl toolchain.
+Linux x86_64 and aarch64 (GCC, LLVM), macOS (arm64) and Windows (x86_64, with `NOMINMAX` and
+`WIN32_LEAN_AND_MEAN`). compat.openssl 3.5.10 is a source package that the consumer's own toolchain
+compiles, so a glibc graph and a musl graph (mcpp's GCC on Linux aarch64) both link. wasm32 is not
+tested.
 
 ## Build and testing
 

@@ -23,9 +23,9 @@ TEST(Api, Version) {
     EXPECT_EQ(OpenSSL_version_num(), m::OPENSSL_VERSION_NUMBER);
     EXPECT_EQ(m::OPENSSL_VERSION_MAJOR, 3);
     EXPECT_EQ(m::OPENSSL_VERSION_MINOR, 5);
-    EXPECT_EQ(m::OPENSSL_VERSION_PATCH, 9);
-    EXPECT_EQ(std::string_view(m::OPENSSL_VERSION_STR), "3.5.9");
-    EXPECT_TRUE(std::string_view(OpenSSL_version(m::OPENSSL_VERSION)).starts_with("OpenSSL 3.5.9"));
+    EXPECT_EQ(m::OPENSSL_VERSION_PATCH, 10);
+    EXPECT_EQ(std::string_view(m::OPENSSL_VERSION_STR), "3.5.10");
+    EXPECT_TRUE(std::string_view(OpenSSL_version(m::OPENSSL_VERSION)).starts_with("OpenSSL 3.5.10"));
 }
 
 // FIPS 180-2, Appendix B.1: SHA-256("abc").

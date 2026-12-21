@@ -2,14 +2,13 @@
 [package]
 namespace   = "mcpplibs.mwrap"
 name        = "openssl"
-version     = "3.5.9"
+version     = "3.5.10"
 description = "OpenSSL 3.5 LTS C++ modules for mcpp (import mcpplibs.mwrap.openssl;): libcrypto and libssl as the headers declare them, the constants and call macros under their names, the inline functions declared again"
 license     = "Apache-2.0"
 authors     = ["mcpp-community"]
 repo        = "https://github.com/mcpplibs/openssl-m"
-# compat.openssl is built at install time by OpenSSL's own Configure for the
-# host (Linux and macOS with assembly, Windows VC-WIN64A without), so the
-# package has no cross target: no wasm32, no musl/openkal graph.
+# compat.openssl 3.5.10 is a source package built by the consumer's own toolchain,
+# so the wrapper follows it to glibc and musl graphs alike.
 platforms   = ["linux", "macos", "windows"]
 
 [targets.openssl]
@@ -24,13 +23,13 @@ sources      = ["src/*.cppm"]
 include_dirs = ["include"]
 
 [dependencies]
-compat.openssl = "3.5.9"
+compat.openssl = "3.5.10"
 
 [dev-dependencies]
 compat.gtest = "1.15.2"
 
 [package.metadata.mwrap]
-upstream-version = "3.5.9"
+upstream-version = "3.5.10"
 
 [[runtime.deploy]]
 from = "LICENSE"
