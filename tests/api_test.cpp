@@ -21,11 +21,13 @@ const unsigned char* bytes(std::string_view text) { return reinterpret_cast<cons
 
 TEST(Api, Version) {
     EXPECT_EQ(OpenSSL_version_num(), m::OPENSSL_VERSION_NUMBER);
-    EXPECT_EQ(m::OPENSSL_VERSION_MAJOR, 3);
-    EXPECT_EQ(m::OPENSSL_VERSION_MINOR, 5);
-    EXPECT_EQ(m::OPENSSL_VERSION_PATCH, 9);
-    EXPECT_EQ(std::string_view(m::OPENSSL_VERSION_STR), "3.5.9");
-    EXPECT_TRUE(std::string_view(OpenSSL_version(m::OPENSSL_VERSION)).starts_with("OpenSSL 3.5.9"));
+    // This branch wraps the 4.1 line; release/3.5 asserts 3 and 5. The patch level follows the package.
+    EXPECT_EQ(m::OPENSSL_VERSION_MAJOR, 4);
+    EXPECT_EQ(m::OPENSSL_VERSION_MINOR, 1);
+    const std::string version = std::to_string(m::OPENSSL_VERSION_MAJOR) + "." + std::to_string(m::OPENSSL_VERSION_MINOR)
+                              + "." + std::to_string(m::OPENSSL_VERSION_PATCH);
+    EXPECT_EQ(std::string_view(m::OPENSSL_VERSION_STR), version);
+    EXPECT_TRUE(std::string_view(OpenSSL_version(m::OPENSSL_VERSION)).starts_with("OpenSSL " + version));
 }
 
 // FIPS 180-2, Appendix B.1: SHA-256("abc").
