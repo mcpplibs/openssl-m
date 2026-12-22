@@ -65,12 +65,12 @@ def main():
         manifest.write_text("\n".join(lines) + "\n")
         if args.index:
             candidate_index = args.index.resolve()
-            subprocess.run([os.sys.executable, str(candidate_index / "tests/prepare_mwrap_indices.py")],
+            subprocess.run([os.sys.executable, str(candidate_index / "tools/ci/prepare_mwrap_indices.py")],
                            cwd=candidate_index, check=True)
             with manifest.open("a") as out:
                 out.write("\n[indices]\n")
                 for namespace in ("compat", "mcpplibs.mwrap"):
-                    view = candidate_index / "tests/mwrap/.indices" / namespace
+                    view = candidate_index / "tests/members/mwrap/.indices" / namespace
                     out.write(json.dumps(namespace) + ' = { path = ' + json.dumps(view.as_posix()) + ' }\n')
         command = [args.mcpp, "build", "--toolchain", args.toolchain, "--strict"]
         print("+", " ".join(command), flush=True)
