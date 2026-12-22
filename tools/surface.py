@@ -58,7 +58,8 @@ SSL_HEADERS = {'ssl.h', 'ssl2.h', 'ssl3.h', 'tls1.h', 'dtls1.h', 'srtp.h', 'ssle
 # The per-platform files compat.openssl's `configuration.h` dispatches to: each is OpenSSL's own
 # generated configuration for one platform, guarded like `configuration.h` itself, and not meant
 # to be included on its own.
-SKIPPED_HEADERS = {'configuration_unix64.h', 'configuration_darwin64.h', 'configuration_win64.h'}
+# They are named after the platform (configuration_linux_x86_64.h and the like).
+SKIPPED_PREFIX = 'configuration_'
 DECL_KINDS = {'FunctionDecl', 'TypedefDecl', 'RecordDecl', 'CXXRecordDecl', 'EnumDecl', 'VarDecl'}
 # Constants that are constant expressions on the platform the record is derived on (Linux) but not on
 # another, with the condition under which the module declares them: OSSL_BAD_ASYNC_FD is Windows'
@@ -101,7 +102,7 @@ def include_dir():
 
 
 def headers(include):
-    return sorted(p.name for p in (include / 'openssl').glob('*.h') if p.name not in SKIPPED_HEADERS)
+    return sorted(p.name for p in (include / 'openssl').glob('*.h') if not p.name.startswith(SKIPPED_PREFIX))
 
 
 def module_of(header):
