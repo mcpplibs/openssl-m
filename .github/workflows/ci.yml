@@ -20,7 +20,7 @@ env:
   # commit, the complete unchanged index layout installed as the built-in index of
   # the run's home. Drop this pin and the step that reads it once the index
   # publishes it.
-  MCPP_INDEX_CANDIDATE: "deec70388ad24b4c1c1ab316d10ea93d2599818d"
+  MCPP_INDEX_CANDIDATE: "24a3600b13588f1806e2bd4e4740025af9c1e27e"
 
 jobs:
   mcpp:
@@ -87,7 +87,7 @@ jobs:
           git init -q "$RUNNER_TEMP/index"
           git -C "$RUNNER_TEMP/index" fetch -q --depth 1 https://github.com/mcpplibs/mcpp-index "$MCPP_INDEX_CANDIDATE"
           git -C "$RUNNER_TEMP/index" checkout -q FETCH_HEAD
-          python3 "$RUNNER_TEMP/index/tests/prepare_builtin_index.py" --home "$home"
+          python3 "$RUNNER_TEMP/index/tools/ci/prepare_builtin_index.py" --home "$home"
 
       - name: Select the toolchain
         run: |

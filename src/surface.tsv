@@ -23799,7 +23799,6 @@ OPENSSL_NO_ACVP_TESTS	configuration switch or annotation (empty): test it with #
 OPENSSL_NO_ALLOCFAIL_TESTS	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_APPS	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_ASAN	configuration switch or annotation (empty): test it with #ifdef
-OPENSSL_NO_ASM	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_ATEXIT	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_BROTLI	configuration switch or annotation (empty): test it with #ifdef
 OPENSSL_NO_BROTLI_DYNAMIC	configuration switch or annotation (empty): test it with #ifdef
